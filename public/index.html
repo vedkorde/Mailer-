@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mailer</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="app">
+<aside>
+  <div class="brand"><span class="logo">M</span><div><b>Mailer</b><small>Your own SMTP, your own rules</small></div></div>
+  <nav>
+    <a href="#account" id="n-account"><i></i>Sending account</a>
+    <a href="#recipients" id="n-recipients"><i></i>Recipients</a>
+    <a href="#message" id="n-message"><i></i>Message</a>
+    <a href="#send" id="n-send"><i></i>Send</a>
+  </nav>
+  <p class="side-note">Runs only on this computer. Passwords are never saved; drafts are kept in your browser.</p>
+</aside>
+<main>
+<header class="hero"><div><span class="eyebrow">SMTP mail studio</span><h1>Send email that feels personal.</h1><p>Connect your own mailbox, import your list, personalise every message and send with full control.</p></div>
+<ul><li>Any SMTP provider</li><li>CSV merge fields</li><li>Live preview</li></ul></header>
+<section class="panel" id="account">
+  <div class="ph"><h2>Sending account</h2><p>Connect any mailbox that offers SMTP.</p></div>
+  <div class="grid">
+    <label>Provider<select id="preset">
+      <option value="">Custom SMTP</option><option value="smtp.hostinger.com|465">Hostinger</option>
+      <option value="smtp.gmail.com|465">Gmail</option><option value="smtp.mail.yahoo.com|465">Yahoo</option>
+      <option value="smtp-mail.outlook.com|587">Outlook / Hotmail</option><option value="smtp.zoho.com|465">Zoho</option></select></label>
+    <label>SMTP host<input id="host" placeholder="smtp.example.com"></label>
+    <label>Port<input id="port" type="number" value="465"></label>
+    <label>Username<input id="user" placeholder="you@yourdomain.com" autocomplete="off"></label>
+    <label>Password or app password<span class="pw"><input id="pass" type="password" autocomplete="new-password"><button type="button" id="eye" class="ghost" aria-label="Show password">Show</button></span></label>
+    <label>Sender name<input id="fromName" placeholder="Your name or company"></label>
+    <label>Sender email (From)<input id="from" type="email" placeholder="you@yourdomain.com"></label>
+    <label>Reply-to <em>optional</em><input id="replyTo" type="email" placeholder="Defaults to sender"></label>
+  </div>
+  <div class="bar-row"><button id="verifyBtn" class="btn sec">Test connection</button><span id="verifyMsg" class="pill" hidden></span></div>
+  <p class="hint">Gmail and Yahoo need an app password (turn on 2-step verification first). Hostinger: use the full mailbox address. Port 465 uses SSL, 587 uses STARTTLS.</p>
+</section>
+
+<section class="panel" id="recipients">
+  <div class="ph"><h2>Recipients</h2><p>Paste addresses or import a CSV. Extra CSV columns become merge fields.</p></div>
+  <div class="two">
+    <textarea id="recipients-text" rows="6" placeholder="ana@example.com, ben@example.com&#10;One per line, or separated by commas"></textarea>
+    <label class="drop" id="drop"><b>Drop a CSV here</b><span>or click to browse. Needs an <code>email</code> column.</span><input type="file" id="csv" accept=".csv,text/csv" hidden></label>
+  </div>
+  <div class="stats"><div><b id="s-valid">0</b>Valid</div><div><b id="s-dup">0</b>Duplicates removed</div><div><b id="s-bad">0</b>Invalid skipped</div><button id="clearBtn" class="btn ghost">Clear all</button></div>
+  <div class="tw" id="tw" hidden><table id="rtable"></table></div>
+</section>
+
+<section class="panel" id="message">
+  <div class="ph"><h2>Message</h2><p>Use <code>{{name}}</code> for merge fields, or <code>{{name|there}}</code> to add a fallback.</p></div>
+  <label>Subject<input id="subject" placeholder="Quick note for {{name|you}}"></label>
+  <div class="toolbar">
+    <div class="seg"><button class="on" data-mode="plain">Plain text</button><button data-mode="html">HTML</button></div>
+    <div class="fmt" id="fmt" hidden><button data-ins="b">Bold</button><button data-ins="i">Italic</button><button data-ins="a">Link</button><button data-ins="br">Line break</button></div>
+    <div class="chips" id="fields"></div>
+  </div>
+  <div class="split">
+    <textarea id="body" rows="14" placeholder="Hi {{name|there}},&#10;&#10;Write your email here."></textarea>
+    <div class="pv"><div class="pv-h"><span>Live preview</span><select id="pvWho"></select></div><div class="pv-s" id="pvSubj"></div><iframe id="pvFrame" sandbox title="Preview"></iframe></div>
+  </div>
+  <label>Footer <em>optional, added to every email (e.g. unsubscribe line)</em><input id="footer" placeholder="Reply STOP if you'd rather not receive these emails."></label>
+</section>
+
+<section class="panel" id="send">
+  <div class="ph"><h2>Send</h2><p>Send yourself a test first, then the full batch.</p></div>
+  <div class="grid">
+    <label>Delay between emails <em>seconds</em><input id="delay" type="number" min="0" value="2"></label>
+    <label>Send a test to<input id="testTo" type="email" placeholder="your own address"></label>
+  </div>
+  <div class="bar-row"><button id="testBtn" class="btn sec">Send test</button><button id="sendBtn" class="btn">Send to all</button><button id="stopBtn" class="btn danger" hidden>Stop</button><span id="eta" class="note"></span></div>
+  <div class="prog" id="prog" hidden><div id="barFill"></div></div>
+  <div class="stats run" id="runStats" hidden><div><b id="r-sent">0</b>Sent</div><div><b id="r-fail">0</b>Failed</div><div><b id="r-left">0</b>Remaining</div></div>
+  <div class="bar-row" id="after" hidden><button id="retryBtn" class="btn sec">Retry failed</button><button id="exportBtn" class="btn ghost">Download log (CSV)</button></div>
+  <ul id="log" class="log"></ul>
+  <p class="hint">Daily limits apply (Gmail about 500, Hostinger varies by plan). Only email people who expect to hear from you.</p>
+</section>
+</main></div><div id="toasts"></div><script src="app.js"></script></body></html>
