@@ -41,21 +41,154 @@
     <textarea id="recipients-text" rows="6" placeholder="ana@example.com, ben@example.com&#10;One per line, or separated by commas"></textarea>
     <label class="drop" id="drop"><b>Drop a CSV here</b><span>or click to browse. Needs an <code>email</code> column.</span><input type="file" id="csv" accept=".csv,text/csv" hidden></label>
   </div>
+  <div class="csv-guide" id="csvGuide">
+    <div class="csv-guide-h">
+      <div><b>CSV column sequence</b><span id="csvGuideSub">Include an <code>email</code> column, followed by columns for each dynamic variable:</span></div>
+      <div class="csv-guide-actions"><button type="button" id="copyColsBtn" class="btn sec sm">Copy headers</button><button type="button" id="dlTplBtn" class="btn sec sm">Download template CSV</button></div>
+    </div>
+    <ol class="col-seq" id="colSeq"></ol>
+    <pre class="csv-sample" id="csvSample"></pre>
+    <p class="hint" id="csvMatchHint" hidden></p>
+  </div>
   <div class="stats"><div><b id="s-valid">0</b>Valid</div><div><b id="s-dup">0</b>Duplicates removed</div><div><b id="s-bad">0</b>Invalid skipped</div><button id="clearBtn" class="btn ghost">Clear all</button></div>
   <div class="tw" id="tw" hidden><table id="rtable"></table></div>
 </section>
 
 <section class="panel" id="message">
-  <div class="ph"><h2>Message</h2><p>Use <code>{{name}}</code> for merge fields, or <code>{{name|there}}</code> to add a fallback.</p></div>
+  <div class="ph"><h2>Message</h2><p>Use <code>{{name}}</code> for dynamic variables in both Plain text and HTML, or <code>{{name|there}}</code> for a fallback.</p></div>
   <label>Subject<input id="subject" placeholder="Quick note for {{name|you}}"></label>
+  <div class="vars-box">
+    <div class="vars-head"><span>Dynamic variables <em>auto-detected from Subject, Plain text / HTML body &amp; Footer (CSV columns override defaults)</em></span><button type="button" id="addVarBtn" class="btn sec sm">+ Add variable</button></div>
+    <div id="varsList" class="vars-list"></div>
+  </div>
   <div class="toolbar">
-    <div class="seg"><button class="on" data-mode="plain">Plain text</button><button data-mode="html">HTML</button></div>
-    <div class="fmt" id="fmt" hidden><button data-ins="b">Bold</button><button data-ins="i">Italic</button><button data-ins="a">Link</button><button data-ins="br">Line break</button></div>
+    <div class="seg"><button type="button" class="on" data-mode="plain">Plain text</button><button type="button" data-mode="html">Custom / HTML</button></div>
+    <div class="seg" id="viewSeg" hidden><button type="button" class="on" data-view="visual">Visual</button><button type="button" data-view="code">HTML code</button></div>
+    <select id="tplSelect" class="tpl-select" hidden aria-label="Starter template">
+      <option value="">Templates…</option>
+      <option value="blank">Blank email</option>
+      <option value="announcement">Announcement / Newsletter</option>
+      <option value="promo">Product / Promo</option>
+      <option value="followup">Personal follow-up</option>
+    </select>
     <div class="chips" id="fields"></div>
   </div>
+  <div class="fmt-bar" id="fmt" hidden>
+    <div class="fmt">
+      <button type="button" data-cmd="formatBlock" data-val="H1" title="Heading 1">H1</button>
+      <button type="button" data-cmd="formatBlock" data-val="H2" title="Heading 2">H2</button>
+      <button type="button" data-cmd="formatBlock" data-val="P" title="Paragraph">P</button>
+    </div>
+    <div class="fmt">
+      <button type="button" data-cmd="bold" data-ins="b" title="Bold"><b>B</b></button>
+      <button type="button" data-cmd="italic" data-ins="i" title="Italic"><i>I</i></button>
+      <button type="button" data-cmd="underline" data-ins="u" title="Underline"><u>U</u></button>
+      <button type="button" data-cmd="strikeThrough" data-ins="s" title="Strikethrough"><s>S</s></button>
+    </div>
+    <div class="fmt">
+      <button type="button" data-cmd="justifyLeft" data-ins="left" title="Align left">Left</button>
+      <button type="button" data-cmd="justifyCenter" data-ins="center" title="Align center">Center</button>
+      <button type="button" data-cmd="justifyRight" data-ins="right" title="Align right">Right</button>
+    </div>
+    <div class="fmt">
+      <button type="button" data-cmd="insertUnorderedList" data-ins="ul" title="Bullet list">• List</button>
+      <button type="button" data-cmd="insertOrderedList" data-ins="ol" title="Numbered list">1. List</button>
+    </div>
+    <div class="fmt">
+      <label class="color-pick" title="Text color">Color <input type="color" id="textColor" value="#1e293b"></label>
+    </div>
+    <div class="fmt">
+      <button type="button" data-tool="link">Link</button>
+      <button type="button" data-tool="image">Image</button>
+      <button type="button" data-tool="button">Button</button>
+      <button type="button" data-tool="bg">Background</button>
+      <button type="button" data-ins="hr" data-cmd="insertHorizontalRule">Divider</button>
+    </div>
+  </div>
+  <div class="insert-bar" id="insertBar" hidden>
+    <div class="insert-panel" id="tool-image" hidden>
+      <div class="insert-row">
+        <button type="button" id="uploadImgBtn" class="btn sec sm">Upload image</button>
+        <input type="file" id="imgFile" accept="image/*" hidden>
+        <span class="or-sep">or</span>
+        <input id="imgUrl" placeholder="Image URL (https://... or {{image_url}})">
+        <input id="imgAlt" placeholder="Alt text (optional)" class="short-in">
+        <select id="imgWidth" class="short-in" aria-label="Image width">
+          <option value="100%">Full width (100%)</option>
+          <option value="480px">Medium (480px)</option>
+          <option value="300px">Small (300px)</option>
+          <option value="180px">Logo (180px)</option>
+        </select>
+        <button type="button" id="insertImgBtn" class="btn sm">Insert image</button>
+        <button type="button" class="ghost close-tool">Cancel</button>
+      </div>
+      <p class="hint" style="margin:6px 0 0">Uploaded images are embedded inline (CID) so Gmail, Outlook, and Apple Mail display them reliably. You can also paste or drop images straight into the Visual editor.</p>
+    </div>
+    <div class="insert-panel" id="tool-link" hidden>
+      <div class="insert-row">
+        <input id="linkText" placeholder="Link text (e.g. Visit our site)">
+        <input id="linkUrl" placeholder="URL (https://... or {{link}})">
+        <button type="button" id="insertLinkBtn" class="btn sm">Insert link</button>
+        <button type="button" class="ghost close-tool">Cancel</button>
+      </div>
+    </div>
+    <div class="insert-panel" id="tool-button" hidden>
+      <div class="insert-row">
+        <input id="ctaText" placeholder="Button label (e.g. Get started)">
+        <input id="ctaUrl" placeholder="Button URL (https://... or {{cta_url}})">
+        <label class="color-pick">Bg <input type="color" id="ctaColor" value="#4f46e5"></label>
+        <button type="button" id="insertCtaBtn" class="btn sm">Insert button</button>
+        <button type="button" class="ghost close-tool">Cancel</button>
+      </div>
+    </div>
+    <div class="insert-panel" id="tool-bg" hidden>
+      <div class="insert-row">
+        <label class="chk-color"><input type="checkbox" id="useBgColor"> Page color <input type="color" id="bgColor" value="#eef2ff"></label>
+        <label class="chk-color"><input type="checkbox" id="useCardColor"> Content card <input type="color" id="cardBgColor" value="#ffffff"></label>
+        <div class="bg-presets">
+          <button type="button" class="swatch" data-bg="#f8fafc" data-card="#ffffff">Soft</button>
+          <button type="button" class="swatch" data-bg="#eef2ff" data-card="#ffffff">Indigo</button>
+          <button type="button" class="swatch" data-bg="#ecfdf5" data-card="#ffffff">Mint</button>
+          <button type="button" class="swatch" data-bg="#fef3c7" data-card="#ffffff">Warm</button>
+          <button type="button" class="swatch" data-bg="#0f172a" data-card="#ffffff">Dark</button>
+        </div>
+      </div>
+      <div class="insert-row" style="margin-top:8px">
+        <button type="button" id="uploadBgBtn" class="btn sec sm">Upload background image</button>
+        <input type="file" id="bgFile" accept="image/*" hidden>
+        <span class="or-sep">or</span>
+        <input id="bgImgUrl" placeholder="Background image URL (https://... or {{bg_url}})">
+        <span id="bgImgStatus" class="pill wait" hidden></span>
+        <button type="button" id="clearBgBtn" class="ghost">Clear background</button>
+        <button type="button" class="ghost close-tool">Done</button>
+      </div>
+    </div>
+  </div>
   <div class="split">
-    <textarea id="body" rows="14" placeholder="Hi {{name|there}},&#10;&#10;Write your email here."></textarea>
-    <div class="pv"><div class="pv-h"><span>Live preview</span><select id="pvWho"></select></div><div class="pv-s" id="pvSubj"></div><iframe id="pvFrame" sandbox title="Preview"></iframe></div>
+    <div class="editor-col">
+      <div id="visualBody" class="visual-ed" contenteditable="true" hidden data-placeholder="Design your custom email here — paste or drop images, format text, add buttons and {{variables}}."></div>
+      <textarea id="body" rows="14" placeholder="Hi {{name|there}},&#10;&#10;Write your email here."></textarea>
+    </div>
+    <div class="pv">
+      <div class="pv-h">
+        <span>Live preview</span>
+        <div class="pv-tools">
+          <div class="seg sm" id="pvDeviceSeg"><button type="button" class="on" data-device="desktop">Desktop</button><button type="button" data-device="mobile">Mobile</button></div>
+          <select id="pvWho"></select>
+          <button type="button" id="pvRefreshBtn" class="pv-refresh" title="Refresh preview">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="pv-s" id="pvSubj"></div>
+      <div class="pv-stage" id="pvStage"><iframe id="pvFrame" sandbox title="Preview"></iframe></div>
+    </div>
+  </div>
+  <div class="attach-box">
+    <div class="attach-head">
+      <span>File attachments <em>optional — sent as downloadable attachments in both Plain text &amp; HTML</em></span>
+      <button type="button" id="addAttachBtn" class="btn sec sm">+ Attach files</button>
+      <input type="file" id="attachFiles" multiple hidden>
+    </div>
+    <ul id="attachList" class="attach-list"></ul>
   </div>
   <label>Footer <em>optional, added to every email (e.g. unsubscribe line)</em><input id="footer" placeholder="Reply STOP if you'd rather not receive these emails."></label>
 </section>
